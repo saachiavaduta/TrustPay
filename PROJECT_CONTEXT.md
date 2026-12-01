@@ -1,9 +1,9 @@
 # TRUSTPAY 2.0 — MASTER PROJECT CONTEXT
 
-**Product:** TrustPay
-**Tagline:** Create. Deliver. Get Paid.
-**Product Type:** Payment-link, project-agreement and simulated escrow workflow platform
-**Initial Market:** India (INR)
+**Product:** TrustPay  
+**Tagline:** Create. Deliver. Get Paid.  
+**Product Type:** Payment-link, project-agreement and simulated escrow workflow platform  
+**Initial Market:** India (INR)  
 **Development Strategy:** Free-tier-first, Android-first, multi-platform
 
 ---
@@ -30,7 +30,7 @@ TrustPay helps freelancers and independent digital professionals manage projects
 
 ## 2. PLATFORM STRATEGY
 
-All three platforms are required, in this development priority:
+All three platforms are required, in this exact development priority:
 
 1. **Native Android application** — First priority.
 2. **Mobile web application** — Second priority.
@@ -39,12 +39,14 @@ All three platforms are required, in this development priority:
 ### Platform requirements
 
 - Android must provide a proper native app experience.
-- Mobile web must be designed specifically for mobile browsers, not simply a compressed desktop layout.
+- Mobile web must be independently designed for mobile browsers, not merely a compressed desktop layout.
 - Desktop web must be fully functional and polished.
-- Public payment links must work in mobile and desktop browsers.
+- Public payment links and client portals must work in mobile and desktop browsers without requiring the Android app.
 - All platforms must use the same backend, database, authentication, authorization and business rules.
+- User accounts, projects, agreements, payment statuses and revisions must remain synchronized across devices.
+- Platform-specific interfaces are allowed; separate business logic and payment rules are not.
 
-Development and testing should generally follow Android → mobile web → desktop web.
+**Development and testing priority:** Android → mobile web → desktop web.
 
 ---
 
@@ -58,21 +60,25 @@ TrustPay uses two frontend applications connected to one shared backend.
 - React Native StyleSheet
 - Expo SecureStore, Notifications, Document Picker and FileSystem
 - Deep linking
+- Native navigation and device capabilities
 
 ### Web
 - React
 - Vite
 - React Router
 - Plain CSS initially
-- Responsive mobile-first design
+- Reusable responsive components
+- Mobile-first layouts, followed by desktop layouts
+- Browser-based authentication and secure session handling
 
-### Backend
+### Shared backend
 - Node.js
 - Express.js
 - REST APIs
 - Authentication and authorization middleware
-- Validation and centralized error handling
-- Business services, logging and background workers
+- Input validation and centralized error handling
+- Shared business services and state-transition rules
+- Logging, audit records and background workers
 
 ### Database and storage
 - Supabase PostgreSQL
@@ -80,6 +86,7 @@ TrustPay uses two frontend applications connected to one shared backend.
 - Supabase Storage
 - Row Level Security (RLS)
 - Database migrations
+- Private file storage
 
 ### Development and deployment
 - VS Code
@@ -88,6 +95,10 @@ TrustPay uses two frontend applications connected to one shared backend.
 - Vercel for web
 - Render for backend
 
+### Architecture principle
+
+The Android app and web application may have different interfaces, but they must consume the same backend APIs and follow the same business rules. Avoid duplicating payment, revision, authorization or release logic in frontend applications.
+
 ---
 
 ## 4. NON-NEGOTIABLE ENGINEERING RULES
@@ -95,21 +106,23 @@ TrustPay uses two frontend applications connected to one shared backend.
 1. Design for multiple currencies from the beginning.
 2. Store monetary amounts as integer minor units, never floating-point values.
 3. Store an explicit ISO currency code with every monetary amount.
-4. Keep original deliverables in private storage. Use separate watermarked previews.
-5. Generate short-lived signed download URLs only after backend authorization.
-6. Enforce payment status, revision limits and release conditions on the backend.
-7. Never trust frontend payment-success messages.
-8. Never expose private keys, service-role keys or backend secrets in frontend code.
-9. Maintain audit records for sensitive actions and state changes.
-10. Prevent duplicate payment and release events.
-11. Use reusable components and keep business logic separate from UI code.
-12. Validate inputs and test important backend workflows.
+4. Handle currency-specific precision correctly.
+5. Keep original deliverables in private storage. Use separate watermarked previews.
+6. Generate short-lived signed download URLs only after backend authorization.
+7. Enforce payment status, revision limits and release conditions on the backend.
+8. Never trust frontend payment-success messages.
+9. Never expose private keys, service-role keys or backend secrets in frontend code.
+10. Maintain audit records for sensitive actions and state changes.
+11. Prevent duplicate payment, webhook and release events.
+12. Use reusable components and keep business logic separate from UI code.
+13. Validate inputs and test important backend workflows.
+14. Apply consistent authorization and ownership checks across all platforms.
+15. Keep development, testing and production environments separate.
+16. Protect user data, files, sessions and sensitive operations.
 
 **Currency examples:**
 - ₹15,000 = 1,500,000 paise
 - $200 = 20,000 cents
-
-Currency precision must be handled according to the currency rather than assumed to be identical everywhere.
 
 ---
 
@@ -130,9 +143,11 @@ TrustPay/
 └── .gitignore
 ```
 
-The frontend applications must communicate with the shared backend through configured API URLs.
+The frontend applications communicate with the shared backend through configured API URLs.
 
 Local environment files must remain private and must never be committed. Only safe `.env.example` files should be tracked.
+
+Shared API contracts, validation rules, authentication requirements and business logic must remain consistent across platforms.
 
 ---
 
@@ -150,82 +165,114 @@ The following 15 phases form the official development roadmap. Complete each pha
 4. Android application foundation.
 5. Backend foundation.
 6. Shared development architecture:
-   - API URL configuration
-   - API response conventions
-   - Environment separation
-   - Shared documentation
-   - Git workflow
+   - API URL configuration.
+   - API response conventions.
+   - Environment separation.
+   - Shared documentation.
+   - Git workflow.
 7. Git and GitHub setup.
 8. Free development tools and Android environment.
 
+**Completion verification:**
+- Android development environment and emulator verified.
+- Web development environment verified.
+- Backend started and health endpoint tested.
+- Android-to-backend and web-to-backend connections tested.
+- Environment variables and Git ignore rules checked.
+- Shared API conventions and Git workflow documented.
+- Three-platform development priority and shared architecture established.
+
+**Note:** Phase 01 establishes the development foundations. It does not mean all three platform experiences have already been built. Physical USB debugging remains an optional deferred check; emulator testing works.
+
 ## PHASE 02 — DATABASE ARCHITECTURE
 
-1. Set up Supabase project.
-2. Design the complete database ER diagram.
-3. Create user and profile tables.
-4. Create projects and project-agreement tables.
-5. Create payment-link and deliverable tables.
-6. Create revision-management tables.
-7. Create payment and simulated escrow records.
-8. Create vault and audit-log tables.
-9. Add relationships, indexes, constraints and validation.
-10. Configure Row Level Security policies.
-11. Prepare database migrations and test the schema.
+1. Set up Supabase project and configure development access.
+2. Design the complete database ER diagram before implementation.
+3. Identify entities, relationships and ownership rules.
+4. Create user and profile tables.
+5. Create projects and project-agreement tables.
+6. Create payment-link and deliverable tables.
+7. Create revision-management tables.
+8. Create payment and simulated escrow records.
+9. Create vault, dispute and audit-log tables.
+10. Design multi-currency data types and currency precision.
+11. Add relationships, indexes, constraints and validation.
+12. Configure Row Level Security policies.
+13. Plan database migrations, backups and recovery.
+14. Test schema integrity, permissions and important database operations.
+
+**Requirement:** The database must support all three platforms through one shared source of truth.
 
 ## PHASE 03 — AUTHENTICATION & USER MANAGEMENT
 
-1. Supabase authentication integration.
-2. Registration and login.
-3. Session management.
-4. User profiles.
-5. Password recovery.
-6. Role-based authorization.
-7. Protected routes on Android and web.
-8. Backend authentication middleware.
+1. Integrate Supabase authentication.
+2. Implement registration and login.
+3. Implement secure session management.
+4. Create user profiles.
+5. Implement password recovery.
+6. Define creator, client and administrative roles.
+7. Implement role-based authorization.
+8. Create protected routes on Android and web.
+9. Implement backend authentication middleware.
+10. Configure secure Android token storage.
+11. Configure appropriate browser session and cookie security.
+12. Test login, logout, session expiry and account recovery across platforms.
 
 ## PHASE 04 — CREATOR DASHBOARD
 
-1. Dashboard layout and navigation.
-2. Project overview.
-3. Payment and earnings summary.
-4. Active and completed projects.
-5. Pending actions and notifications.
-6. Android dashboard.
-7. Mobile web dashboard.
-8. Desktop web dashboard.
+1. Plan dashboard information architecture and navigation.
+2. Build project overview.
+3. Display payment and earnings summaries.
+4. Display active and completed projects.
+5. Display pending actions and notifications.
+6. Build the Android dashboard first.
+7. Build a dedicated mobile web dashboard.
+8. Build the desktop web dashboard.
+9. Create reusable interface components where appropriate.
+10. Keep dashboard information and actions synchronized across platforms.
 
 ## PHASE 05 — SMART PAYMENT-LINK GENERATOR
 
-1. Create payment links.
+1. Create and manage payment links.
 2. Add project descriptions and amounts.
 3. Support multiple currencies.
 4. Define deliverables and deadlines.
 5. Configure revision allowances.
 6. Define payment and release conditions.
-7. Generate unique public links.
+7. Generate secure, unique public links.
 8. Build client-facing payment-link pages.
-9. Test link creation, editing and access control.
+9. Ensure public links work without requiring app installation.
+10. Support Android deep linking where appropriate.
+11. Implement link creation, editing, expiry and access control.
+12. Test the complete creator-to-client workflow.
 
 ## PHASE 06 — CLIENT PORTAL & AGREEMENTS
 
-1. Public client payment-link access.
-2. Project and agreement details.
-3. Agreement review and acceptance.
-4. Project status tracking.
-5. Client and creator views.
-6. Responsive mobile and desktop browser experience.
-7. Backend validation and access control.
+1. Implement public client payment-link access.
+2. Display project and agreement details.
+3. Implement agreement review and acceptance.
+4. Track project status.
+5. Build creator and client views.
+6. Build a dedicated mobile browser experience.
+7. Build the desktop browser experience.
+8. Support Android access where appropriate.
+9. Implement backend validation and access control.
+10. Synchronize agreement status and project updates across platforms.
+11. Test agreement acceptance and unauthorized access prevention.
 
 ## PHASE 07 — PAYMENT & ESCROW ENGINE
 
 1. Build simulated payment processing.
 2. Create payment status tracking.
 3. Implement simulated escrow states.
-4. Handle payment confirmation.
+4. Handle payment confirmation through trusted backend operations.
 5. Implement payment and project state transitions.
-6. Prevent duplicate transactions and events.
-7. Maintain transaction history and audit logs.
-8. Prepare architecture for future approved payment providers.
+6. Define valid transaction state changes.
+7. Prevent duplicate transactions and events through idempotency.
+8. Maintain transaction history and audit logs.
+9. Synchronize payment status across platforms.
+10. Prepare architecture for future approved payment providers.
+11. Test successful, failed, repeated and invalid payment operations.
 
 **Important:** No real-money escrow or fund custody in the MVP.
 
@@ -237,18 +284,21 @@ The following 15 phases form the official development roadmap. Complete each pha
 4. Maintain revision history.
 5. Notify both parties of revision updates.
 6. Support paid additional revision rounds.
-7. Test revision-limit enforcement.
+7. Synchronize revision information across platforms.
+8. Test revision-limit enforcement and unauthorized modifications.
 
 ## PHASE 09 — SECURE DELIVERABLE VAULT
 
 1. Configure private Supabase Storage.
-2. Upload original deliverables securely.
-3. Generate separate watermarked previews.
-4. Restrict access to original files.
-5. Implement backend authorization.
-6. Generate short-lived signed URLs.
-7. Unlock deliverables according to payment and release conditions.
-8. Test unauthorized access prevention.
+2. Implement secure uploads from Android and web.
+3. Upload and store original deliverables privately.
+4. Generate separate watermarked previews.
+5. Restrict access to original files.
+6. Implement backend authorization.
+7. Generate short-lived signed URLs.
+8. Unlock deliverables according to payment and release conditions.
+9. Support secure viewing and downloads across platforms.
+10. Test unauthorized access, file permissions and upload failures.
 
 ## PHASE 10 — AUTOMATED RELEASE ENGINE
 
@@ -256,20 +306,25 @@ The following 15 phases form the official development roadmap. Complete each pha
 2. Create background worker or scheduler.
 3. Implement automatic release rules.
 4. Handle project deadlines.
-5. Prevent duplicate releases.
+5. Prevent duplicate releases through idempotent operations.
 6. Record release events.
-7. Notify relevant users.
-8. Test failure recovery and edge cases.
+7. Notify relevant users through supported channels.
+8. Synchronize release status across platforms.
+9. Implement failure recovery and retry handling.
+10. Test release conditions and edge cases.
 
 ## PHASE 11 — DISPUTE RESOLUTION
 
 1. Allow dispute creation.
 2. Store dispute details and evidence.
-3. Track dispute status.
-4. Implement dispute workflows.
-5. Add creator and client communication.
-6. Restrict automatic release during eligible disputes.
-7. Maintain dispute audit history.
+3. Support evidence uploads from supported platforms.
+4. Track dispute status.
+5. Implement dispute workflows.
+6. Add creator and client communication.
+7. Restrict automatic release during eligible disputes.
+8. Maintain dispute audit history.
+9. Synchronize dispute status across platforms.
+10. Test dispute permissions and resolution workflows.
 
 ## PHASE 12 — SOCIAL MEDIA VERIFICATION (POST-MVP)
 
@@ -277,18 +332,20 @@ The following 15 phases form the official development roadmap. Complete each pha
 2. Design creator social-account linking.
 3. Implement supported account verification.
 4. Store verification status securely.
-5. Respect platform policies and permissions.
+5. Support account management across platforms.
+6. Respect platform policies, permissions and API restrictions.
 
 No unauthorized scraping.
 
 ## PHASE 13 — INVOICES & FINANCIAL TOOLS (POST-MVP)
 
-1. Invoice generation.
+1. Invoice generation through shared backend services.
 2. Payment summaries.
 3. Earnings and transaction reports.
 4. Multi-currency financial records.
 5. Downloadable invoice documents.
-6. Tax-related features after professional legal and tax validation.
+6. Invoice access on Android, mobile web and desktop web.
+7. Tax-related features after professional legal and tax validation.
 
 ## PHASE 14 — ADMIN & ANALYTICS
 
@@ -300,22 +357,27 @@ No unauthorized scraping.
 6. Audit-log review.
 7. Administrative role permissions.
 8. Security and abuse monitoring.
+9. Cross-platform reporting from shared data.
+10. Administrative action logging and access restrictions.
 
 ## PHASE 15 — TESTING, SECURITY & DEPLOYMENT
 
 1. Unit and integration testing.
-2. Backend API testing.
+2. Backend API and database testing.
 3. Android device and emulator testing.
 4. Mobile browser testing.
 5. Desktop browser testing.
 6. End-to-end workflow testing.
-7. Authentication and authorization testing.
-8. Storage and file-access security testing.
-9. Performance and error-handling checks.
-10. Production environment configuration.
-11. Deploy backend and web application.
-12. Prepare Android release builds.
-13. Final documentation and launch checklist.
+7. Cross-platform synchronization testing.
+8. Authentication and authorization testing.
+9. Storage and file-access security testing.
+10. Performance, accessibility and error-handling checks.
+11. Production environment configuration.
+12. Configure monitoring, logging, backups and recovery procedures.
+13. Deploy backend and web application.
+14. Prepare Android release builds.
+15. Verify important feature parity across all three platforms.
+16. Final documentation and launch checklist.
 
 ---
 
@@ -323,7 +385,7 @@ No unauthorized scraping.
 
 ### Phase 01 — Foundation & Development Environment
 
-<status>Complete</status>
+**Status: COMPLETE**
 
 | Part | Description | Status |
 |---|---|---|
@@ -349,6 +411,7 @@ No unauthorized scraping.
 - GitHub remote configured and changes pushed.
 - Environment variables and `.gitignore` rules verified.
 - API conventions and Git workflow documentation created.
+- Project context updated and pushed to GitHub.
 
 **Deferred optional check:** Physical Android USB debugging is pending a suitable data-transfer cable. This does not block development because emulator testing is working.
 
@@ -366,6 +429,16 @@ Keep these three terminals running when working:
 
 Use a separate terminal for Git commands and other project tasks when necessary.
 
+### Development sequence
+
+For features that affect multiple platforms:
+
+1. Design and implement the shared backend logic.
+2. Implement and test the Android experience.
+3. Implement and test the mobile web experience.
+4. Implement and test the desktop web experience.
+5. Verify synchronized data and consistent behavior across platforms.
+
 ### Git workflow
 
 - Make small, meaningful changes.
@@ -374,6 +447,7 @@ Use a separate terminal for Git commands and other project tasks when necessary.
 - Use descriptive commit messages.
 - Push completed milestones to GitHub.
 - Never commit `.env` files, credentials or private keys.
+- Keep a working, recoverable milestone before major architectural changes.
 
 ---
 
@@ -387,8 +461,10 @@ Use a separate terminal for Git commands and other project tasks when necessary.
 6. Preserve working functionality when making changes.
 7. Avoid unnecessary tools, paid services and terminal processes.
 8. Keep Android, mobile web and desktop web requirements in view.
-9. Do not skip security, database design or backend validation.
-10. Update this document when a phase or important architectural decision changes.
+9. Maintain one shared backend, database and set of business rules.
+10. Do not skip security, database design, testing or backend validation.
+11. Distinguish completed implementation from planned or deferred work.
+12. Update this document when a phase or important architectural decision changes.
 
 ---
 
@@ -396,6 +472,10 @@ Use a separate terminal for Git commands and other project tasks when necessary.
 
 **PHASE 02 — DATABASE ARCHITECTURE**
 
-The next step is to set up Supabase and design the database before implementing application features. Database structure must support multi-currency payments, agreements, revisions, secure deliverables, simulated escrow, disputes and audit history from the beginning.
+The next step is to set up Supabase and plan the database before implementing application features.
+
+We will first define the entities, relationships, data ownership, currency handling, security policies and ER diagram. Only after reviewing the design will we create tables and migrations.
+
+The database must support multi-currency payments, agreements, revisions, secure deliverables, simulated escrow, disputes, audit history and synchronized access from all three platforms.
 
 **TrustPay — Create. Deliver. Get Paid.**
